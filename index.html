@@ -96,15 +96,17 @@
   [hidden] { display: none !important; }
   p { margin: 6px 0; }
   a { color: var(--uv-ink); }
-  /* Page titles are the wide display face; section headings are small spaced-out labels, so the page reads in a clear order. */
-  h2 { font: 600 11px/16px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 32px 2px 0; }
-  .title { font: 700 40px/1 var(--display); letter-spacing: -.02em; text-transform: none; color: var(--text); margin: 14px 0 6px; }
+  /* The ticket is the loudest thing in the app: page titles sit a step below it, section headings are plain and quiet. No all-caps labels. */
+  h2 { font: 600 15px/20px var(--sans); color: var(--text); margin: 32px 4px 0; }
+  .title { font: 700 32px/1.1 var(--display); letter-spacing: -.03em; color: var(--text); margin: 14px 0 6px; }
   .muted { color: var(--muted); font-size: 15px; }
   .meta { color: var(--muted); font-size: 13px; line-height: 1.45; }
   .pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
   .pagehead .title { margin-bottom: 6px; }
   .title, .tbody h3, .empty h2, .gate h2, .panel h3, .auth-brand .big { text-wrap: balance; }   /* a long title breaks into even lines, not one word alone */
-  .lede { margin: 2px 0 0; max-width: 640px; }
+  .title + .group { margin-top: 20px; }
+  .event .meta, .ticket .rec { text-wrap: balance; }
+  .lede { margin: 2px 0 0; max-width: 640px; text-wrap: balance; }
   /* Mouse or touch: a few hints only make sense for one of them. */
   @media (hover: hover) and (pointer: fine) { .touch-only { display: none; } }
   @media not all and (hover: hover) and (pointer: fine) { .mouse-only { display: none; } }
@@ -112,11 +114,13 @@
   /* Header and tab bar stay put; only <main> scrolls. */
   header {
     flex: none; width: 100%; max-width: 640px; margin: 0 auto;
-    display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 12px) 20px 4px;
+    display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 12px) 20px 8px;
     position: relative; z-index: 1;
   }
   header svg { width: 28px; height: 28px; flex: none; }
-  h1 { margin: 0; font: 700 17px/1 var(--display); letter-spacing: -.01em; }
+  h1 { margin: 0; font: 700 16px/1 var(--display); letter-spacing: -.02em; white-space: nowrap; }
+  #watcher-line { margin: 0 0 0 auto; text-align: right; }
+  body:not(.app) #watcher-line { display: none; }
   /* #stage holds the tab pages (main). */
   #stage { flex: 1; min-height: 0; width: 100%; position: relative; overflow: hidden; }
   * { scrollbar-width: none; }   /* no scroll bars anywhere (scrolling still works), mainly for the computer app */
@@ -124,10 +128,10 @@
   main {
     height: 100%; width: 100%;
     overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-    padding: 4px max(20px, calc(50% - 300px)) 36px;   /* full-width scroller (wheel works anywhere), 600px column on phones and tablets */
+    padding: 4px max(20px, calc(50% - 300px)) calc(env(safe-area-inset-bottom) + 112px);   /* full-width scroller (wheel works anywhere), 600px column on phones and tablets */
   }
   .screen { display: none; }
-  .screen.active { display: block; }
+  .screen.active { display: block; animation: fadein .18s ease-out; }
 
   /* The dial on the empty Alerts screen. */
   .ring { fill: none; stroke: var(--line-strong); }
@@ -141,18 +145,21 @@
     display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px;
     border: 1px solid transparent; border-radius: 99px; background: var(--action); color: var(--on-action);
     font: 700 16px/1.2 var(--sans); text-align: center; text-decoration: none; padding: 12px 16px; margin: 14px 0 0; cursor: pointer;
+    transition: transform .15s ease-out, filter .15s, background-color .15s;
   }
-  button:active, .go:active { opacity: .85; }
+  button:active, .go:active { transform: scale(.97); }
   button.secondary, .go.secondary { background: var(--glass); color: var(--text); border-color: var(--line-strong); font-weight: 600; }
   button:disabled { opacity: .45; cursor: default; }
   button.small { width: auto; min-height: 40px; padding: 8px 14px; margin: 0 0 8px; font-size: 14px; }
+  :is(.rowbtn, .item, .del):active { transform: none; }   /* a full-width row lights up instead of shrinking */
+  @media (prefers-reduced-motion: reduce) { .screen.active { animation: none; } button, .go { transition: none; } button:active, .go:active { transform: none; opacity: .85; } }
   @media (hover: hover) {
     :is(button, .go):not(.secondary, .rowbtn, .item, .back, .link, .dots, .del, .danger-btn, nav button, .seg button):hover { filter: brightness(1.1); }
     button.secondary:hover, .go.secondary:hover { background: var(--surface-2); }
   }
 
-  /* ===== Pills: small spaced-out labels. Colour always comes with the words. ===== */
-  .pill, .new { display: inline-flex; align-items: center; font: 600 11px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase;
+  /* ===== Pills: colour always comes with the words. ===== */
+  .pill, .new { display: inline-flex; align-items: center; font: 650 13px/18px var(--sans);
     padding: 3px 10px; border-radius: 99px; white-space: nowrap; background: var(--surface-2); color: var(--muted); }
   .pill.on { background: var(--signal); color: var(--on-signal); }
   .pill.soon { background: var(--uv-soft); color: var(--uv-ink); }
@@ -162,7 +169,7 @@
   .new.missed { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); color: var(--muted); }
 
   /* ===== Alerts ===== */
-  .health { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; font: 600 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .health { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; font: 500 13px/18px var(--sans); color: var(--muted); }
   .health::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
   .health.live { color: var(--signal-ink); }
   .health.live::before { background: var(--signal); animation: live 2.4s ease-in-out infinite; }
@@ -174,46 +181,47 @@
   /* The alerts and the events sit in a grid: one column on a phone, two or three on a computer. */
   #list, #event-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 14px 18px; align-items: start; margin-top: 18px; }
   #event-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: stretch; }
-  #list > :not(.tgroup, .swipe), #event-list > :not(.event) { grid-column: 1 / -1; }
-  /* Side by side, each ticket's buttons and Yes/No share rows with its neighbour's (subgrid),
+  #list > :not(.tgroup), #event-list > :not(.event) { grid-column: 1 / -1; }
+  /* Only tickets sit side by side; every other alert is a full-width row, so nothing leaves a hole beside a taller ticket.
+     Side by side, tickets share their tear line with their neighbour's (subgrid),
      so a longer name makes both tickets taller instead of pushing one set of buttons down. */
   #list { row-gap: 0; }
   #list > * { margin-bottom: 14px; }
   #list > :last-child { margin-bottom: 0; }
-  #list > .tgroup, #list > .swipe { grid-row: span 3; }
-  #list > .tgroup { display: grid; grid-template-rows: subgrid; row-gap: 0; }
+  #list > .tgroup { grid-row: span 2; display: grid; grid-template-rows: subgrid; row-gap: 0; }
   #list > .tgroup > .swipe.tk > .alert, #list > .tgroup .ticket { height: 100%; }
-  .day { margin: 16px 2px 0; }
+  .day { margin: 18px 4px 0; }
   #list > .day:first-child { margin-top: 0; }
   .alert { padding: 16px 0; }
   .alert .line1 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .alert h3 { margin: 6px 0 0; font: 600 17px/1.3 var(--sans); }
+  .alert h3 { margin: 6px 0 0; font: 650 17px/1.3 var(--sans); letter-spacing: -.005em; }
   .alert .when { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
-  .alert .at { font: 600 12px/16px var(--sans); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--muted); padding-top: 4px; }
-  /* Everything that isn't a ticket is a card with a date tile. */
+  .alert .at { font: 500 13px/18px var(--sans); color: var(--muted); padding-top: 3px; transition: opacity .15s; }
+  /* Everything that isn't a ticket is a card with the date down its left side, so dates line up down the page. */
   .alert.row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px 16px;
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); }
-  .tile { flex: none; width: 52px; padding: 6px 0 7px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 14px; text-align: center; }
-  .tile span { display: block; font: 600 10px/14px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  .tile b { display: block; font: 700 21px/1.1 var(--display); letter-spacing: -.02em; margin: 1px 0; font-variant-numeric: tabular-nums; }
-  .tile.icon { height: 52px; display: grid; place-items: center; padding: 0; color: var(--muted); }
+  .tile { flex: none; width: 52px; text-align: center; }
+  .tile span { display: block; font: 500 13px/16px var(--sans); color: var(--muted); }
+  .tile b { display: block; font: 700 24px/1.1 var(--display); letter-spacing: -.03em; margin: 1px 0; font-variant-numeric: tabular-nums; }
+  .tile.icon { height: 44px; width: 44px; margin: 0 4px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
   .tile.icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .alert.on_sale_soon .tile { border-color: var(--uv); box-shadow: 0 0 18px rgba(150, 110, 255, .35); }
-  .alert.on_sale_soon .tile.icon { color: var(--uv-ink); }
-  .alert.problem .tile { border-color: var(--danger); }
-  .alert.problem .tile.icon { color: var(--danger-ink); }
-  /* Events: the buttons line up along the bottom of each card. */
+  .alert.on_sale_soon .tile b { color: var(--uv-ink); }
+  .alert.on_sale_soon .tile.icon { background: var(--uv-soft); color: var(--uv-ink); }
+  .alert.problem .tile.icon { background: var(--danger-soft); color: var(--danger-ink); }
+  /* Events: the buttons line up along the bottom of each card. Gold date = on sale now. */
+  .event.on .tile b { color: var(--signal-ink); }
+  .event.off :is(h3, .tile b) { color: var(--muted); }
   .alert.row.event { grid-template-columns: 52px minmax(0, 1fr); height: 100%; }
   .event > div:last-child { display: flex; flex-direction: column; min-height: 100%; }
   .event .meta { margin: 6px 0 0; }
-  .event .acts { margin-top: auto; padding-top: 14px; }
-  .alert.row .acts { margin-top: 12px; }
+  .alert.row .acts { flex-wrap: wrap; margin-top: 12px; }
+  .alert.row.event .acts { margin-top: auto; padding-top: 14px; }
 
   /* Swipe to delete on a phone: the card slides left over a red Delete area. With a mouse, a small × appears instead. */
   .swipe { position: relative; overflow: hidden; border-radius: var(--r-l); touch-action: pan-y; }
   .swipe > .alert { position: relative; z-index: 1; transition: transform .2s ease-out; }
   .swipe > .alert.row, .swipe > .logrow { background: var(--surface); }
-  .swipe > .alert.dragging { transition: none; }
+  .swipe > .alert.dragging { transition: none; -webkit-user-select: none; user-select: none; }
   .swipe > .del { position: absolute; inset: 0; z-index: 0; width: auto; min-height: 0; margin: 0; padding: 0 24px 0 0; border: 0; border-radius: 0;
     background: var(--danger); color: var(--on-danger); font: 600 15px/1 var(--sans); display: flex; align-items: center; justify-content: flex-end; opacity: 0; }
   .swipe.open > .del, .swipe:has(> .alert[style*="translate"]) > .del { opacity: 1; }
@@ -221,52 +229,58 @@
     .swipe > .del { inset: 10px 10px auto auto; z-index: 2; width: 32px; height: 32px; padding: 0; gap: 0; justify-content: center; border-radius: 50%;   /* gap 0: the hidden "Delete" text still takes a flex slot and pushed the x left */
       background: var(--surface-2); color: var(--muted); font-size: 0; opacity: 0; transition: opacity .15s, background .15s; }
     .swipe > .del::before { content: "\00d7"; font: 400 22px/1 var(--sans); }
-    .swipe:not(.tk) > .del { inset: auto 10px 10px auto; }
     .swipe:hover > .del, .swipe > .del:focus-visible { opacity: 1; }
+    .swipe:hover .at, .swipe:has(> .del:focus-visible) .at { opacity: 0; }   /* the × takes the time's place */
     .swipe > .del:hover { background: var(--danger); color: var(--on-danger); }
     .swipe:has(> .alert[style*="translate"]) > .del { opacity: 0; }
-    .swipe.tk .tbody { padding-right: 48px; }
   }
-  .tgroup > .acts { transition: opacity .2s; }
-  .tgroup > .acts.pop { animation: pop .22s ease-in forwards; pointer-events: none; }
+  .tgroup > .tfoot { transition: opacity .2s; }
+  .tgroup > .tfoot.pop { animation: pop .22s ease-in forwards; pointer-events: none; }
   @keyframes pop { to { transform: scale(.55); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .swipe > .alert { transition: none; } .tgroup > .acts.pop { animation: none; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .swipe > .alert { transition: none; } .tgroup > .tfoot.pop { animation: none; opacity: 0; } }
   /* Open on FIXR, with Share beside it. */
-  .acts { display: flex; gap: 8px; margin-top: 10px; }
+  .acts { display: flex; gap: 8px; }
   .acts .go { flex: 1; margin: 0; }
   .acts .share { flex: none; width: auto; margin: 0; padding: 12px 18px; }
-  .event .acts .go, .event .acts .share { min-height: 44px; padding-block: 8px; font-size: 15px; }
+  .alert.row .acts :is(.go, .share) { flex: none; width: auto; min-height: 44px; padding: 8px 20px; font-size: 15px; }
 
-  /* The on-sale alert is a ticket: a gold edge, and a violet stub with the date in gold behind a perforation. */
+  /* The on-sale alert is a real ticket, the shape of the logo: gold edge, a notch punched each side, and a perforated line
+     between the night (top) and what you can do about it (bottom). Swiping tears the top off along that line.
+     Each half cuts its own two half-notches with a mask and draws the gold edge around them as a background. */
   .alert.on_sale { padding: 0; margin: 0; }
-  .ticket { position: relative; display: flex; min-height: 128px; background: var(--surface); color: var(--text);
-    border: 1px solid var(--edge); border-radius: var(--r-l); box-shadow: var(--glow); overflow: hidden; }
-  .stub { flex: none; width: 86px; padding: 14px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-    background: var(--stub); color: var(--signal-ink); border-right: 1px dashed var(--edge); font: 700 11px/14px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
-  .stub span { display: block; }
-  .stub b { display: block; font: 800 34px/1.05 var(--display); letter-spacing: -.03em; margin: 2px 0; font-variant-numeric: tabular-nums; }
-  .tbody { flex: 1; min-width: 0; padding: 14px 16px 14px 18px; }
-  .tbody h3 { margin: 8px 0 0; font: 700 21px/1.15 var(--display); letter-spacing: -.02em; }
-  .tbody .when { font: 600 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 6px 0 0; }
-  .tbody .rec { color: var(--muted); font-size: 13px; line-height: 18px; margin: 6px 0 0; }
-  /* Sold out: the stub greys out and the ticket loses its glow, with a "Now Sold Out" tag. */
-  .alert.sold .ticket { border-color: var(--line); box-shadow: none; }
-  .alert.sold .stub { background: var(--surface-2); color: var(--muted); border-right-color: var(--line); }
-  .alert.sold .tbody h3 { color: var(--muted); }
-  /* "Did you get a ticket?" under an on-sale ticket. */
-  .gotit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--muted); }
-  .gotit span { flex: 1 1 100%; }
+  .swipe.tk { border-radius: var(--r-l) var(--r-l) 0 0; }
+  .ticket, .tfoot { border: 1px solid var(--edge); background-origin: border-box;
+    -webkit-mask: radial-gradient(circle at 0 var(--tear), #0000 9px, #000 9.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% var(--tear), #0000 9px, #000 9.5px) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 0 var(--tear), #0000 9px, #000 9.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% var(--tear), #0000 9px, #000 9.5px) right / 51% 100% no-repeat; }
+  .ticket { --tear: 100%; --ring: #0000 9px, var(--edge) 9.5px 10px, #0000 10.5px; padding: 16px 18px 18px; border-bottom: 0; border-radius: var(--r-l) var(--r-l) 0 0;
+    background: radial-gradient(circle at 0 100%, var(--ring)), radial-gradient(circle at 100% 100%, var(--ring)), var(--stub), var(--surface); }
+  .tfoot { --tear: 0%; --ring: #0000 9px, var(--edge) 9.5px 10px, #0000 10.5px; padding: 18px 16px 16px; border-top: 0; border-radius: 0 0 var(--r-l) var(--r-l);
+    background: radial-gradient(circle at 0 0, var(--ring)), radial-gradient(circle at 100% 0, var(--ring)),
+      repeating-linear-gradient(90deg, var(--edge) 0 5px, #0000 5px 11px) 18px 0 / calc(100% - 36px) 1px no-repeat, var(--surface); }
+  .ticket .at { margin-left: auto; padding: 0; }
+  .ticket h3 { margin: 14px 0 0; font: 700 25px/1.14 var(--display); letter-spacing: -.035em; overflow-wrap: break-word; }
+  .ticket .when { font: 600 17px/1.35 var(--sans); color: var(--signal-ink); margin: 8px 0 0; }
+  .ticket .rec { color: var(--muted); font-size: 14px; line-height: 20px; margin: 4px 0 0; }
+  /* Sold out: the gold and the violet drain away, with a "Now Sold Out" tag. */
+  .tgroup:has(.sold) { --edge: var(--line); --stub: linear-gradient(#0000, #0000); }
+  .alert.sold :is(h3, .when) { color: var(--muted); }
+  /* "Did you get a ticket?" on the bottom half. */
+  .gotit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-left: 4px; font-size: 15px; line-height: 20px; color: var(--muted); }
+  .gotit span { flex: 1 1 0; min-width: 130px; }
+  .gotit span.long { flex-basis: 100%; }
   .gotit button, .gotit .pillbtn { width: auto; min-height: 44px; padding: 8px 18px; margin: 0; font-size: 15px; }
   .gotit .pillbtn { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 99px; color: var(--text); text-decoration: none; font-weight: 600; }
-  .alert.arrive, .tgroup:has(.arrive) { animation: arrive .4s ease-out; }
-  @keyframes arrive { from { opacity: 0; transform: translateY(-10px); } }
+  /* A new alert slides out from under the heading, like a ticket from a printer. */
+  .alert.arrive, .tgroup:has(.arrive) { animation: arrive .55s cubic-bezier(.2, .8, .2, 1); }
+  .tgroup > .swipe > .alert.arrive { animation: none; }
+  @keyframes arrive { from { transform: translateY(-60%); clip-path: inset(60% 0 0); } to { transform: none; clip-path: inset(0); } }
   @media (prefers-reduced-motion: reduce) { .alert.arrive, .tgroup:has(.arrive) { animation: none; } }
   .hint { text-align: center; margin-top: 18px; }
 
   /* ===== Empty state ===== */
-  .empty { text-align: center; padding: 40px 12px 24px; }
-  .empty svg { width: 140px; height: 140px; }
-  .empty h2, .gate h2 { font: 700 30px/1.05 var(--display); letter-spacing: -.02em; text-transform: none; color: var(--text); margin: 18px 0 8px; }
+  .empty { text-align: center; padding: clamp(24px, 9vh, 96px) 12px 24px; }
+  .empty svg { width: 200px; height: 200px; }
+  .empty h2, .gate h2 { font: 700 28px/1.12 var(--display); letter-spacing: -.03em; color: var(--text); margin: 24px 0 8px; }
   .empty-line { padding: 16px 2px; color: var(--muted); }
   .sweep { transform-origin: 60px 60px; animation: sweep 60s linear infinite; }
   @keyframes sweep { to { transform: rotate(360deg); } }
@@ -274,7 +288,7 @@
 
   /* ===== Forms ===== */
   input {
-    display: block; width: 100%; min-height: 50px; margin-top: 12px; padding: 0 14px;
+    display: block; width: 100%; min-height: 52px; margin-top: 12px; padding: 0 14px;
     background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
     border-radius: var(--r-s); font: 16px/1.2 var(--sans);
   }
@@ -301,11 +315,11 @@
   label.check { display: flex; align-items: center; min-height: 48px; gap: 12px; }
   label.check input { display: inline-block; width: 20px; min-height: 0; height: 20px; margin: 0; padding: 0; accent-color: var(--uv); }
   /* On and off switch: violet when on. */
-  input.switch { -webkit-appearance: none; appearance: none; display: block; flex: none; width: 48px; min-height: 0; height: 28px; margin: 0; padding: 0;
-    border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line-strong); position: relative; cursor: pointer; transition: background .2s, border-color .2s; }
-  input.switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
-  input.switch:checked { background: var(--uv); border-color: var(--uv); }
-  input.switch:checked::before { transform: translateX(20px); background: #fff; }
+  input.switch { -webkit-appearance: none; appearance: none; display: block; flex: none; width: 52px; min-height: 0; height: 32px; margin: 0; padding: 0;
+    border-radius: 99px; background: var(--line-strong); border: 0; position: relative; cursor: pointer; transition: background .2s; }
+  input.switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+  input.switch:checked { background: var(--uv); }
+  input.switch:checked::before { transform: translateX(20px); }
   input.switch:focus { outline: 0; }
   input.switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { input.switch, input.switch::before { transition: none; } }
@@ -346,7 +360,7 @@
   .group .linkbox { margin: 0; padding: 0; border: 0; background: none; font-size: 15px; }
   /* A page opened from a row, with Back at the top. */
   button.back { display: inline-flex; align-items: center; gap: 8px; width: auto; min-height: 44px; margin: 6px 0 0 -2px; padding: 0 2px;
-    background: none; border: 0; color: var(--uv-ink); font: 600 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+    background: none; border: 0; color: var(--uv-ink); font: 600 16px/1 var(--sans); }
   button.back::before { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
   .screen.sub.active { animation: subin .25s ease-out; }
   .group > ol.guide { margin: 0; }
@@ -368,10 +382,10 @@
   .seg button { margin: 0; min-height: 42px; padding: 8px 6px; border: 0; border-radius: 99px; background: transparent; color: var(--muted); font: 600 14px/1.2 var(--sans); flex: 1; width: auto; }
   .seg button:active { background: var(--surface-2); }
   @media (hover: hover) { .seg button:hover { color: var(--text); } }
-  .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+  .seg button[aria-pressed="true"] { background: var(--uv-soft); color: var(--text); }
   .seg.filter button { font-size: 13px; padding: 8px 2px; }
   .seg.nights { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* two rows keep every day 44px+ wide on a phone */
-  .seg.nights button { min-height: 44px; font: 600 12px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+  .seg.nights button { min-height: 44px; }
   .seg.nights button[aria-pressed="true"] { background: var(--uv); color: #fff; }
   @media (min-width: 600px) { .seg.nights { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 
@@ -400,29 +414,30 @@
   .gate .rowbtn.accent { justify-content: center; }   /* Share Your Link, when the ended screen borrows the invite card */
   .gate .icon { width: 72px; height: 72px; border-radius: 50%; background: var(--uv-soft); color: var(--uv-ink); display: grid; place-items: center; margin: 0 auto 16px; }
   .gate .icon svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .auth-brand { display: none; }
-  .eyebrow { display: inline-flex; border: 1px solid var(--uv); border-radius: 99px; padding: 6px 14px; color: var(--uv-ink);
-    font: 600 12px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+  /* Sign in opens with what the app does; the form's own title sits a step below it. */
+  .auth-brand .big { font: 700 34px/1.08 var(--display); letter-spacing: -.035em; margin: 8px 0 28px; }
+  .auth-brand .muted, .eyebrow { display: none; }
+  .eyebrow { color: var(--uv-ink); font: 600 16px/1.2 var(--sans); }
+  .auth-box .title { font-size: 21px; }
 
-  /* ===== Tab bar (phones): the open tab's icon sits in a violet pill ===== */
+  /* ===== Tab bar (phones): a frosted bar floating over the page. The violet pill (#tab-pill) glides to the tab you open. ===== */
   nav {
-    flex: none; display: flex; background: color-mix(in srgb, var(--bg) 65%, transparent);
-    border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+    position: absolute; z-index: 2; left: 0; right: 0; bottom: max(env(safe-area-inset-bottom) - 6px, 12px); width: calc(100% - 24px); max-width: 480px; margin: 0 auto;
+    display: flex; padding: 5px; border: 1px solid var(--lg-edge); border-radius: 34px; box-shadow: inset 0 1px 0 var(--lg-top), 0 10px 34px rgba(12, 9, 22, .28);
   }
   nav button {
-    flex: 1; margin: 0; border: 0; border-radius: 0; background: none; color: var(--muted);
-    min-height: 70px; font: 600 10px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 6px; padding: 8px 2px 10px;
+    position: relative; flex: 1; min-width: 0; margin: 0; border: 0; border-radius: 28px; background: none; color: var(--muted);
+    min-height: 56px; font: 600 11px/1 var(--sans); flex-direction: column; gap: 5px; padding: 6px 2px;
   }
-  nav button:active { background: none; opacity: .7; }
-  nav button svg { box-sizing: content-box; width: 24px; height: 24px; padding: 4px 16px; border-radius: 99px; fill: none; stroke: currentColor; stroke-width: 1.75;
-    stroke-linecap: round; stroke-linejoin: round; transition: background .15s; }
+  nav button svg { position: relative; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
   nav button.active { color: var(--text); }
-  nav button.active svg { background: var(--uv-soft); color: var(--uv-ink); }
+  nav button.active svg { color: var(--uv-ink); }
+  nav button span { position: relative; }
+  #tab-pill { position: absolute; inset: 0; border-radius: inherit; background: var(--uv-soft); }
   .side-foot { display: none; }
-  /* Some iPhones give a Home Screen app a page shorter than the screen; colour the leftover strip like the tab bar. */
+  /* Some iPhones give a Home Screen app a page shorter than the screen; colour the leftover strip like the page. */
   html.strip { background: var(--bg); }
-  html.strip nav { padding-bottom: 0; background: var(--bg); }
+  html.strip nav { bottom: 4px; }
 
   /* ===== Admin ===== */
   /* People: one short row each inside a card; click a row (or its dots) for everything else. */
@@ -444,15 +459,16 @@
   dialog.sell { width: min(440px, calc(100vw - 32px)); padding: 28px 24px 20px; border: 1px solid var(--uv); border-radius: var(--r-l);
     background: var(--surface); color: var(--text); box-shadow: var(--glow); }
   dialog.sell::backdrop { background: rgb(0 0 0 / .6); }
-  dialog.sell .kicker { margin: 0; font: 600 12px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--uv-ink); }
+  dialog.sell .kicker { margin: 0; font: 600 14px/20px var(--sans); color: var(--uv-ink); }
   dialog.sell h2 { margin: 6px 0 12px; font: 700 24px/1.15 var(--display); color: var(--text); }
   dialog.sell p { margin: 0 0 18px; }
   dialog.sell button.link { display: block; margin: 10px auto 0; }
   dialog.sell .msg:empty { display: none; }
   /* A section title with a small action on the right (People, Copy Invite). */
-  .sechead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 32px 0 0; }
-  .sechead h2 { margin: 0; }
-  button.link { width: auto; min-height: 36px; margin: 0; padding: 0 2px; border: 0; background: none; color: var(--uv-ink); font: 600 12px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+  .sechead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 0; }   /* 24 + the link's height = level with a plain heading beside it */
+  .sechead h2 { margin: 0 4px; }
+  button.link { width: auto; min-height: 36px; margin: 0; padding: 0 2px; border: 0; background: none; color: var(--uv-ink); font: 600 15px/1 var(--sans); }
+  #auth-toggle { display: block; min-height: 44px; margin: 14px auto 0; }
   @media (hover: hover) { button.link:hover { text-decoration: underline; text-underline-offset: 3px; } }
   /* Recent on-sale alerts: a small table, figures set like the overview's. */
   #stats-events:not(:empty) { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); column-gap: 16px; }   /* one set of columns for every row */
@@ -463,7 +479,7 @@
   .trow:first-child { border-top: 0; }
   .trow:not(.head) > span:first-child { font-size: 15px; overflow-wrap: break-word; }
   .trow b { font: 700 18px/1.1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-  .trow.head { padding-top: 10px; padding-bottom: 8px; font: 600 11px/14px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .trow.head { padding-top: 10px; padding-bottom: 8px; font: 500 13px/18px var(--sans); color: var(--muted); }
   .trow.head span:not(:first-child) { text-align: right; white-space: nowrap; }
   @media (max-width: 359px) {   /* small phones: the event name gets its own line above the figures */
     .trow > span:first-child { grid-column: 1 / -1; }
@@ -510,15 +526,15 @@
     border-radius: var(--r-l); overflow: hidden; margin-top: 10px; }
   .stats > div { background: var(--surface); padding: 14px 16px 16px; container-type: inline-size; }
   .stats b { display: block; font: 700 min(30px, 17cqi)/1.05 var(--display);   /* shrinks to fit a narrow cell, so "£1234.56" never spills out */ letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .stats span { display: block; margin-top: 6px; font: 600 11px/14px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .stats span { display: block; margin-top: 4px; font: 500 13px/18px var(--sans); color: var(--muted); }
   .stats:empty { display: none; }
   @media (min-width: 700px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   /* Invite link: shown in full so it can be checked, but it wraps rather than scrolling sideways. */
   .linkbox { margin-top: 10px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-s);
     font-size: 15px; word-break: break-all; user-select: all; -webkit-user-select: all; }
   /* A short note at the bottom of the screen (Copied, Couldn't share). */
-  #toast { position: fixed; z-index: 12; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 86px); margin: 0;
-    max-width: calc(100% - 40px); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: var(--r-s); font-size: 15px; }
+  #toast { position: fixed; z-index: 12; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 94px); margin: 0;
+    max-width: calc(100% - 40px); background: var(--text); color: var(--bg); padding: 11px 18px; border-radius: 99px; font: 600 15px/1.3 var(--sans); }
 
   /* ===== Menus: a bottom sheet on a phone, a centred window on a computer ===== */
   #sheet { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; }
@@ -577,20 +593,18 @@
   /* ===== Computers: a sidebar instead of the tab bar, and pages that use the whole window ===== */
   @media (min-width: 1000px) {
     main { padding: 40px 56px 72px; }
+    .ticket { padding-inline: 22px; } .tfoot { padding-inline: 20px; }
     .screen { max-width: 1240px; margin: 0 auto; }
     .screen.sub > *, #setup > * { max-width: 760px; }   /* narrow, but on the same left edge as every other page */
-    .title { font-size: 46px; margin-top: 0; }
+    .title { font-size: 38px; margin-top: 0; }
     header { max-width: none; padding: 24px 56px 0; }
     body.app { padding-left: var(--side); }
     body.app > header { position: fixed; left: 0; top: 0; width: var(--side); height: 92px; padding: 30px 26px 0; background: var(--glass); border-right: 1px solid var(--line); z-index: 3; }
-    #tabs { position: fixed; left: 0; top: 92px; bottom: 0; width: var(--side); flex-direction: column; gap: 2px; padding: 8px 14px 20px;
-      background: var(--glass); border-top: 0; border-right: 1px solid var(--line); z-index: 3; }
-    #tabs button { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 44px; padding: 10px 14px; border-radius: 99px;
-      font: 600 14px/1 var(--sans); letter-spacing: 0; text-transform: none; }
-    #tabs button svg { width: 22px; height: 22px; padding: 0; border-radius: 0; background: none; color: inherit; }
-    #tabs button:hover { background: var(--surface-2); color: var(--text); }
-    #tabs button.active { background: var(--uv-soft); color: var(--text); }
-    #tabs button.active svg { color: var(--uv-ink); }
+    #tabs { position: fixed; left: 0; right: auto; top: 92px; bottom: 0; width: var(--side); margin: 0; flex-direction: column; gap: 2px; padding: 8px 14px 20px;
+      border: 0; border-right: 1px solid var(--lg-edge); border-radius: 0; box-shadow: none; z-index: 3; }
+    #tabs button { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 46px; padding: 10px 14px; border-radius: 99px; font: 600 15px/1 var(--sans); }
+    #tabs button svg { width: 22px; height: 22px; }
+    #tabs button:not(.active):hover { background: var(--surface-2); color: var(--text); }
     .side-foot { display: block; margin-top: auto; padding: 16px 12px 0; border-top: 1px solid var(--line); }
     .side-foot .health { white-space: normal; }
     body.app #watcher-line { display: none; }   /* the sidebar shows it on every tab */
@@ -603,6 +617,10 @@
     .upsell button { width: auto; margin: 0; }
     .upsell .msg, .upsell .legal { grid-column: 1 / -1; }
     .upsell .legal { margin: 0; }
+    /* A full-width alert row keeps its button on the right. */
+    #list .alert.row > div:not(.tile) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
+    #list .alert.row > div:not(.tile) > * { grid-column: 1; }
+    #list .alert.row > div:not(.tile) > .acts { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0; }
     /* Menus open as a window in the middle. */
     #sheet { align-items: center; justify-content: center; padding: 24px; }
     #sheet .panel { max-width: 460px; border-bottom: 1px solid var(--line); border-radius: var(--r-l); padding: 24px 24px 18px; max-height: min(82vh, 760px); }
@@ -611,11 +629,11 @@
     /* Sign in: the website's headline beside the form. */
     #gate-auth { max-width: 1120px; }
     #gate-auth.active { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); gap: 80px; align-items: center; min-height: calc(100% - 24px); padding-top: 0; }
-    .auth-brand { display: block; }
-    .auth-brand .big { font: 700 clamp(48px, 4.6vw, 72px)/1.02 var(--display); letter-spacing: -.03em; margin: 22px 0 0; }
-    .auth-brand .muted { font-size: 18px; max-width: 460px; margin-top: 20px; }
+    .auth-brand .big { font-size: clamp(48px, 4.6vw, 72px); line-height: 1.02; margin: 16px 0 0; }
+    .eyebrow { display: block; }
+    .auth-brand .muted { display: block; font-size: 18px; max-width: 460px; margin-top: 20px; }
     .auth-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); padding: 8px 28px 24px; }
-    .auth-box .title { font-size: 34px; margin-top: 18px; }
+    .auth-box .title { font-size: 26px; margin-top: 20px; }
   }
   /* Admin Lookouts: a word with what it searches for underneath, and things the watcher found on other ticket sites. */
   .rowline input.inrow.left { text-align: left; }
@@ -638,7 +656,7 @@
      Alert tickets stay solid, with their gold glow, so a swiped card never shows the red Delete through it. */
   .group, nav, .seg { background: var(--lg-fill); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); }
   .group { border-color: var(--lg-edge); box-shadow: inset 0 1px 0 var(--lg-top), var(--lg-shadow); }
-  nav { border-top-color: var(--lg-edge); }
+  nav { background: color-mix(in srgb, var(--surface) 92%, transparent); }   /* it floats over text, so it is nearly solid */
   @media (min-width: 1000px) {
     body.app > header, #tabs { background: var(--lg-fill); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); border-right-color: var(--lg-edge); }
   }
@@ -654,6 +672,7 @@
 <header>
   <svg viewBox="5 5 54 54" aria-hidden="true"><path d="M12 14H52A6 6 0 0 1 58 20V26A6 6 0 0 0 58 38V44A6 6 0 0 1 52 50H12A6 6 0 0 1 6 44V38A6 6 0 0 0 6 26V20A6 6 0 0 1 12 14Z" fill="#ffc95c"/><path d="M42 19V23M42 28V32M42 37V41M42 46V48" stroke="#140d22" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="32" r="7" fill="#140d22"/></svg>
   <h1>TP Notify</h1>
+  <p id="watcher-line" class="health" hidden></p>
 </header>
 <div id="update-bar" role="status" hidden>
   <span>A new version of TP Notify is ready.</span>
@@ -666,7 +685,6 @@
       <h2 class="title">Alerts</h2>
       <button id="clear" class="secondary small" type="button" hidden>Clear All</button>
     </div>
-    <p id="watcher-line" class="health" hidden></p>
     <div id="upgrade-card" class="upsell" hidden>
       <p id="upgrade-text"></p>
       <button id="upgrade-term" type="button">Get the Term Pass</button>
@@ -832,7 +850,7 @@
         <button id="auth-submit" type="submit">Sign In</button>
       </form>
       <button id="auth-code-toggle" type="button" class="secondary">Email Me a Code Instead</button>
-      <button id="auth-toggle" type="button" class="secondary">Create an Account</button>
+      <button id="auth-toggle" type="button" class="link">Create an Account</button>
       <p id="auth-msg" class="msg" role="alert"></p>
     </div>
   </section>
@@ -1033,19 +1051,19 @@
 </div>
 <nav id="tabs" hidden>
   <button data-tab="alerts" class="active">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg>Alerts
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg><span>Alerts</span>
   </button>
   <button data-tab="events">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Events
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Events</span>
   </button>
   <button data-tab="setup">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Setup
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg><span>Setup</span>
   </button>
   <button data-tab="settings">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>Settings
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg><span>Settings</span>
   </button>
   <button data-tab="admin" id="admin-tab" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>Admin
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span>Admin</span>
   </button>
   <div class="side-foot"><p id="side-watcher" class="health" hidden></p></div>
 </nav>
