@@ -93,7 +93,7 @@ function slide(s, x, animate) {
   const c = s.querySelector(".alert");
   c.classList.toggle("dragging", !animate);
   c.style.transform = x ? `translateX(${x}px)` : "";
-  const go = s.parentElement.querySelector(":scope > .acts");   // a ticket's buttons fade as the ticket moves away
+  const go = s.parentElement.querySelector(":scope > .tfoot");   // a ticket's bottom half fades as the top is torn off
   if (go) go.style.opacity = x ? String(1 - 0.6 * Math.min(1, Math.abs(x) / s.offsetWidth)) : "";
 }
 // box: the list holding `.swipe` rows. onDelete(row) forgets the data; onDone(group) runs after the row has left the screen.
@@ -103,8 +103,8 @@ function makeSwipeable(box, onDelete, onDone) {
   async function remove(s) {
     const group = s.closest(".tgroup") || s;   // a ticket and its buttons leave together
     slide(s, -s.offsetWidth, true);
-    const go = group.querySelector(":scope > .acts");
-    if (go) go.classList.add("pop");   // the buttons pop like a bubble
+    const go = group.querySelector(":scope > .tfoot");
+    if (go) go.classList.add("pop");   // the bottom half pops like a bubble
     await onDelete(s);
     // Once it has slid away it fades, then onDone takes it out and the rest glide into its place (flip).
     if (!still()) await group.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, delay: go ? 130 : 90, easing: "ease-in", fill: "forwards" }).finished;
@@ -211,11 +211,11 @@ function gotItHtml(a, url) {
   if (ans === "yes") {
     const cal = calendarUrl(a, url);
     const share = `<button class="secondary" type="button" data-share="${esc(JSON.stringify({ name: a.name, day: a.day, date: a.date, url, status: "got" }))}">Share</button>`;
-    return `<div class="gotit"><span>Nice one. Have a great night.</span>${cal ? `<a class="pillbtn" href="${esc(cal)}" target="_blank" rel="noopener">Add to Calendar</a>` : ""}${share}</div>`;
+    return `<div class="gotit"><span class="long">Nice one. Have a great night.</span>${cal ? `<a class="pillbtn" href="${esc(cal)}" target="_blank" rel="noopener">Add to Calendar</a>` : ""}${share}</div>`;
   }
-  if (ans === "no") return `<div class="gotit" data-url="${esc(url)}"><span>No luck? We'll ping you if it's listed as on sale again. Or check ${MYNIGHTOUT_URL ? `<a href="${esc(MYNIGHTOUT_URL)}" target="_blank" rel="noopener">MyNightOut</a>` : "MyNightOut"} for resale tickets under £10.</span>
+  if (ans === "no") return `<div class="gotit" data-url="${esc(url)}"><span class="long">No luck? We'll ping you if it's listed as on sale again. Or check ${MYNIGHTOUT_URL ? `<a href="${esc(MYNIGHTOUT_URL)}" target="_blank" rel="noopener">MyNightOut</a>` : "MyNightOut"} for resale tickets under £10.</span>
     <button class="secondary" type="button" data-got="yes">I Got One</button></div>`;
-  return `<div class="gotit" data-url="${esc(url)}"><span>Did you get a ticket? If not, choose No and we'll ping you if it's back on sale.</span>
+  return `<div class="gotit" data-url="${esc(url)}"><span>Did you get a ticket?</span>
     <button class="secondary" type="button" data-got="yes">Yes</button><button class="secondary" type="button" data-got="no">No</button></div>`;
 }
 // Add to Calendar: an all-day event for the night, made by a small Supabase function (iPhone opens it straight in Calendar).
@@ -275,7 +275,7 @@ function eventActions(ev, opts = {}) {
   const url = safeUrl(ev.url);
   if (!url) return "";
   const share = opts.share ? `<button class="secondary share" type="button" data-share="${esc(JSON.stringify({ name: ev.name, day: ev.day, date: ev.date, url, status: ev.status, out: ev.out || "" }))}">Share</button>` : "";
-  const quiet = ["off", "soon", "unknown"].includes(ev.status) ? " secondary" : "";   // lime only while tickets are on sale
+  const quiet = ["off", "soon", "unknown"].includes(ev.status) ? " secondary" : "";   // violet only while tickets are on sale
   return `<div class="acts"><a class="go${quiet}" href="${esc(url)}" target="_blank" rel="noopener" data-tap="${esc(url)}">Open on ${siteName(url)}</a>${share}</div>`;
 }
 function onEventClick(e) {
@@ -342,21 +342,17 @@ async function renderAlerts() {
     // Every alert sits in a swipe holder: drag it left to reveal Delete, or all the way to delete it.
     const k = esc(`${a.type}|${a.name}|${a.received}`);   // which alert this is, so it can glide when the list changes (flip)
     const wrap = (extra, inner) => `<div class="swipe${extra}" data-k="${k}" data-id="${a.id ?? ""}" data-type="${esc(a.type)}" data-name="${esc(a.name)}" data-t="${a.received}"><button class="del" type="button" aria-label="Delete this alert">Delete</button>${inner}</div>`;
-    if (type === "on_sale") {   // the one memorable element: a ticket stub
-      const stub = d ? `<span>${esc((a.day || "").slice(0, 3))}</span><b>${esc(d[1])}</b><span>${esc(d[2].slice(0, 3))}</span>` : `<span>On</span><b>&#9733;</b><span>Sale</span>`;
-      // Only the ticket slides when swiped; the button below stays put and pops away when the ticket is deleted.
+    if (type === "on_sale") {   // the one memorable element: a ticket
+      const foot = eventActions({ ...a, status, out: status === "off" ? soldOutIn(st) : "" }, { share: true }) + (url ? gotItHtml(a, url) : "");
+      // Only the top half slides when swiped; the bottom half stays put and pops away when the ticket is deleted.
       return `${heading}<div class="tgroup" data-k="${k}">${wrap(" tk", `<article class="${cls}">
         <div class="ticket">
-          <div class="stub">${stub}</div>
-          <div class="tbody">
-            <div class="line1">${status === "off" ? '<span class="pill">Now Sold Out</span>' : status === "soon" ? '<span class="pill soon">On Sale Soon</span>' : '<span class="pill on">On Sale Now</span>'}${tag}</div>
-            <h3>${esc(a.name)}</h3>
-            <p class="when">${esc(when)}</p>
-            <p class="rec">Received ${esc(time)}</p>
-            <p class="rec">${status === "off" ? `FIXR now lists this event as sold out.${soldOutIn(st) ? ` ${esc(soldOutIn(st))}` : ""}` : status === "soon" ? "FIXR now lists this as not on sale yet." : a.late ? `Sent ${esc(a.late)} minutes after it went on sale (free month). Check the tickets on FIXR.` : "Listed as on sale. Check the tickets on FIXR."}</p>
-          </div>
+          <div class="line1">${status === "off" ? '<span class="pill">Now Sold Out</span>' : status === "soon" ? '<span class="pill soon">On Sale Soon</span>' : '<span class="pill on">On Sale Now</span>'}${tag}<time class="at">${esc(time)}</time></div>
+          <h3>${esc(a.name)}</h3>
+          ${when ? `<p class="when">${esc(when)}</p>` : ""}
+          <p class="rec">${status === "off" ? `FIXR now lists this event as sold out.${soldOutIn(st) ? ` ${esc(soldOutIn(st))}` : ""}` : status === "soon" ? "FIXR now lists this as not on sale yet." : a.late ? `Sent ${esc(a.late)} minutes after it went on sale (free month). Check the tickets on FIXR.` : "Listed as on sale. Check the tickets on FIXR."}</p>
         </div>
-      </article>`)}${eventActions({ ...a, status, out: status === "off" ? soldOutIn(st) : "" }, { share: true })}${url ? gotItHtml(a, url) : ""}</div>`;
+      </article>`)}${foot ? `<div class="tfoot">${foot}</div>` : ""}</div>`;
     }
     const tile = d ? dateTile(a.day, d) : `<div class="tile icon">${type === "test" ? ICONS.bell : type === "on_sale_soon" ? ICONS.clock : ICONS.warn}</div>`;
     const url2 = ["on_sale_soon", "lookout"].includes(type) ? safeUrl(a.url) : "";
@@ -365,7 +361,7 @@ async function renderAlerts() {
       <div>
         <div class="line1"><span class="pill ${type === "problem" ? "problem" : type === "on_sale_soon" ? "soon" : ""}">${LABELS[type]}</span>${tag}</div>
         <h3>${esc(a.name)}</h3>
-        ${when ? `<p class="when">${esc(when)}</p>` : ""}
+        ${when && !d ? `<p class="when">${esc(when)}</p>` : ""}
         ${type === "on_sale_soon" ? (url2 ? eventActions({ ...a, url: url2, status: "soon" }) : '<p class="when">Check it on FIXR.</p>') : ""}
         ${type === "lookout" && url2 ? eventActions({ ...a, url: url2, status: "soon" }) : ""}
       </div>
@@ -388,8 +384,18 @@ async function markSeen(items) {
 }
 
 // ---- Tabs ----
+// The violet pill lives inside the open tab's button; on a change it moves there and glides over from where it was.
+const pill = Object.assign(document.createElement("i"), { id: "tab-pill" });
+function glidePill(b) {
+  const a = pill.getBoundingClientRect();
+  if (pill.parentElement === b) return;
+  b.prepend(pill);
+  const z = pill.getBoundingClientRect();
+  if (a.width && z.width && !still()) pill.animate([{ transform: `translate(${a.left - z.left}px, ${a.top - z.top}px)` }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.2, .8, .2, 1)" });
+}
 document.querySelectorAll("nav button").forEach((b) => {
   b.onclick = () => {
+    glidePill(b);
     document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("active", x === b));
     document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === b.dataset.tab));
     if (b.dataset.tab === "alerts") { setClock(); renderAlerts(); }   // the sweep restarts when the page is shown again
@@ -428,12 +434,11 @@ async function renderEvents() {
     const d = /^(\d{1,2})\S*\s+([A-Za-z]+)/.exec(r.date || "");
     const tile = d ? dateTile(r.day, d) : `<div class="tile icon">${ICONS.clock}</div>`;
     const sold = r.status === "off" ? soldOutIn(r) : "";
-    return `<article class="alert row event">
+    return `<article class="alert row event ${esc(r.status)}">
       ${tile}
       <div>
         <div class="line1"><span class="pill ${cls}">${label}</span></div>
         <h3>${esc(r.name)}</h3>
-        <p class="when">${esc([r.day, r.date].filter(Boolean).join(" "))}</p>
         ${sold ? `<p class="meta">${esc(sold)}</p>` : ""}
         ${eventActions(r, { share: r.status === "on" || r.status === "soon" })}
       </div>
@@ -561,7 +566,7 @@ $("test").onclick = async () => {
 };
 
 // ---- Update notice: friends who never close the app still find out when a new version is ready ----
-const APP_VERSION = 101;   // keep equal to the number in CACHE ("timepiece-vNN") in sw.js; bump both on every release
+const APP_VERSION = 102;   // keep equal to the number in CACHE ("timepiece-vNN") in sw.js; bump both on every release
 async function checkForUpdate() {   // the newest version number, or null when offline
   try {
     const m = /timepiece-v(\d+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
